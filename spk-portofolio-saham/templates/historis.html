@@ -1,0 +1,82 @@
+{% extends "base.html" %} {% block title %}Data Historis {{ saham.kode_saham }}
+— SPK Portofolio Saham{% endblock %} {% block content %}
+
+<div class="eyebrow">DATA LATIH</div>
+<h1 class="title">{{ saham.kode_saham }}<br />{{ saham.nama_saham }}</h1>
+<p class="subtitle">
+  Data historis harga harian yang digunakan sebagai data latih model LSTM dan
+  penghitungan kriteria Risk, Sharpe Ratio, dan Likuiditas.
+</p>
+
+<a href="/saham" class="pill-link">← Kembali ke Data Saham</a>
+
+<div class="section-head" style="margin-top: 28px;">
+  <h2>Grafik Harga Penutupan</h2>
+  <div class="note">5 tahun terakhir</div>
+</div>
+<div class="panel" style="padding: 24px;">
+  <canvas id="chartHistoris" height="90"></canvas>
+</div>
+
+<div class="section-head">
+  <h2>Riwayat Harga Harian</h2>
+  <div class="note">{{ data|length }} baris data</div>
+</div>
+<div class="panel scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>Tanggal</th>
+        <th class="num">Open</th>
+        <th class="num">High</th>
+        <th class="num">Low</th>
+        <th class="num">Close</th>
+        <th class="num">Volume</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in data %}
+      <tr>
+        <td class="sektor">{{ row.tanggal }}</td>
+        <td class="num">{{ "{:,.0f}".format(row.open) }}</td>
+        <td class="num">{{ "{:,.0f}".format(row.high) }}</td>
+        <td class="num">{{ "{:,.0f}".format(row.low) }}</td>
+        <td class="num">{{ "{:,.0f}".format(row.close) }}</td>
+        <td class="num">{{ "{:,.0f}".format(row.volume) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<footer>SPK PORTOFOLIO SAHAM — UNPAK © 2026</footer>
+
+{% endblock %} {% block scripts %}
+<script>
+  const ctx = document.getElementById('chartHistoris');
+  new Chart(ctx, {
+      type: 'line',
+      data: {
+          labels: {{ chart_tanggal|tojson }},
+          datasets: [{
+              label: 'Harga Close',
+              data: {{ chart_close|tojson }},
+              borderColor: '#D7FF3F',
+              backgroundColor: 'rgba(215,255,63,0.08)',
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: true,
+              tension: 0.15
+          }]
+      },
+      options: {
+          scales: {
+              x: { ticks: { color: '#8C9096', maxTicksLimit: 10, font: { family: 'JetBrains Mono' } }, grid: { display: false } },
+              y: { ticks: { color: '#8C9096' }, grid: { color: '#25282C' } }
+          },
+          plugins: { legend: { display: false } },
+          interaction: { mode: 'index', intersect: false }
+      }
+  });
+</script>
+{% endblock %}

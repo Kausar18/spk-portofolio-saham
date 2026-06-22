@@ -1,0 +1,154 @@
+{% extends "base.html" %} {% block title %}Dashboard — SPK Portofolio Saham{%
+endblock %} {% block content %}
+
+<div class="eyebrow">SPK HYBRID — LSTM × AHP × TOPSIS</div>
+<h1 class="title">Portofolio Saham<br />LQ45.</h1>
+<p class="subtitle">
+  Rekomendasi disusun dari prediksi return berbasis Long Short-Term Memory,
+  dibobotkan lewat Analytical Hierarchy Process, dan dirangking dengan TOPSIS.
+</p>
+
+{% if hasil_ranking %} {% set top = hasil_ranking[0] %}
+<div class="hero">
+  <div class="hero-label">Rekomendasi Teratas</div>
+  <div class="hero-ticker">{{ top.kode_saham }}</div>
+  <div class="hero-meta">
+    <div class="hero-stat">
+      <div class="num">{{ "%.4f"|format(top.nilai_preferensi) }}</div>
+      <div class="label">Skor Preferensi TOPSIS</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">{{ top.sektor }}</div>
+      <div class="label">Sektor</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">{{ top.nama_saham }}</div>
+      <div class="label">Nama Emiten</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="section-head">
+  <h2>Grafik Skor Preferensi</h2>
+  <div class="note">Perbandingan 10 saham</div>
+</div>
+<div class="panel" style="padding: 24px;">
+  <canvas id="chartRanking" height="100"></canvas>
+</div>
+
+<div class="section-head">
+  <h2>Ranking Portofolio</h2>
+  <div class="note">{{ hasil_ranking|length }} saham dianalisis</div>
+</div>
+<div class="panel">
+  <table>
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Kode</th>
+        <th>Emiten</th>
+        <th>Sektor</th>
+        <th>Skor Preferensi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in hasil_ranking %}
+      <tr class="{{ 'top-rank' if s.ranking == 1 else '' }}">
+        <td class="rank-num">{{ "%02d"|format(s.ranking) }}</td>
+        <td class="kode">{{ s.kode_saham }}</td>
+        <td>{{ s.nama_saham }}</td>
+        <td class="sektor">{{ s.sektor }}</td>
+        <td>
+          <div class="score-cell">
+            <div class="bar-track">
+              <div
+                class="bar-fill"
+                style="width: {{ (s.nilai_preferensi * 100)|round(1) }}%;"
+              ></div>
+            </div>
+            <div class="score-val">{{ "%.4f"|format(s.nilai_preferensi) }}</div>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="section-head">
+  <h2>Bobot Kriteria (AHP)</h2>
+  {% if bobot_kriteria %}
+  <div class="note">
+    CR {{ "%.4f"|format(bobot_kriteria[0].consistency_ratio) }} — Konsisten
+  </div>
+  {% endif %}
+</div>
+<div class="weights-grid">
+  {% for k in bobot_kriteria %}
+  <div class="weight-card">
+    <div class="weight-name">{{ k.nama_kriteria }}</div>
+    <span
+      class="weight-jenis {{ 'jenis-benefit' if k.jenis == 'benefit' else 'jenis-cost' }}"
+      >{{ k.jenis }}</span
+    >
+    <div class="weight-val">{{ "%.1f"|format(k.bobot * 100) }}%</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="section-head">
+  <h2>Detail Nilai Kriteria</h2>
+  <div class="note">Per saham</div>
+</div>
+<div class="panel detail-table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Kode</th>
+        {% for k in bobot_kriteria %}
+        <th class="num">{{ k.nama_kriteria }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in hasil_ranking %}
+      <tr>
+        <td class="kode">{{ s.kode_saham }}</td>
+        {% for k in bobot_kriteria %}
+        <td class="num">
+          {{ "%.2f"|format(detail_kriteria[s.kode_saham][k.nama_kriteria]) }}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<footer>SPK PORTOFOLIO SAHAM — UNPAK © 2026</footer>
+
+{% endblock %} {% block scripts %}
+<script>
+  const ctx = document.getElementById('chartRanking');
+  new Chart(ctx, {
+      type: 'bar',
+      data: {
+          labels: {{ chart_data|map(attribute='kode')|list|tojson }},
+          datasets: [{
+              label: 'Skor Preferensi TOPSIS',
+              data: {{ chart_data|map(attribute='skor')|list|tojson }},
+              backgroundColor: '#D7FF3F',
+              borderRadius: 6
+          }]
+      },
+      options: {
+          scales: {
+              x: { ticks: { color: '#8C9096', font: { family: 'JetBrains Mono' } }, grid: { color: '#25282C' } },
+              y: { ticks: { color: '#8C9096' }, grid: { color: '#25282C' } }
+          },
+          plugins: { legend: { display: false } }
+      }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %} {% block title %}Data Saham — SPK Portofolio Saham{%
+endblock %} {% block content %}
+
+<div class="eyebrow">DATA MASTER</div>
+<h1 class="title">Data Saham.</h1>
+<p class="subtitle">
+  Daftar 10 saham LQ45 yang dijadikan objek studi, beserta rentang data historis
+  yang digunakan sebagai data latih.
+</p>
+
+<div class="section-head">
+  <h2>Daftar Saham</h2>
+  <div class="note">{{ daftar|length }} saham</div>
+</div>
+<div class="panel">
+  <table>
+    <thead>
+      <tr>
+        <th>Kode</th>
+        <th>Nama Perusahaan</th>
+        <th>Sektor</th>
+        <th class="num">Jumlah Data</th>
+        <th>Periode Data</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in daftar %}
+      <tr>
+        <td class="kode">{{ s.kode_saham }}</td>
+        <td>{{ s.nama_saham }}</td>
+        <td class="sektor">{{ s.sektor }}</td>
+        <td class="num">{{ s.jumlah_data }} baris</td>
+        <td class="sektor">{{ s.tanggal_awal }} s/d {{ s.tanggal_akhir }}</td>
+        <td>
+          <a href="/historis/{{ s.kode_saham }}" class="pill-link"
+            >Lihat Data →</a
+          >
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<footer>SPK PORTOFOLIO SAHAM — UNPAK © 2026</footer>
+
+{% endblock %}

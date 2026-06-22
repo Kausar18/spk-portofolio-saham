@@ -1,0 +1,60 @@
+{% extends "base.html" %} {% block title %}Prediksi LSTM — SPK Portofolio
+Saham{% endblock %} {% block content %}
+
+<div class="eyebrow">DATA-DRIVEN — BIG DATA ANALYTICS</div>
+<h1 class="title">Prediksi LSTM.</h1>
+<p class="subtitle">
+  Hasil prediksi return saham dari model Long Short-Term Memory (sliding window
+  60 hari), beserta evaluasi akurasi tiap model berdasarkan RMSE, MAE, dan MAPE.
+</p>
+
+<div class="section-head">
+  <h2>Hasil Prediksi per Saham</h2>
+  <div class="note">{{ data|length }} model dilatih</div>
+</div>
+<div class="panel">
+  <table>
+    <thead>
+      <tr>
+        <th>Kode</th>
+        <th>Emiten</th>
+        <th>Tanggal Prediksi</th>
+        <th class="num">Return Prediksi</th>
+        <th class="num">RMSE</th>
+        <th class="num">MAE</th>
+        <th class="num">MAPE</th>
+        <th>Kategori Akurasi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in data %} {% set kategori = 'Sangat Baik' if row.mape < 10
+      else 'Baik' if row.mape < 20 else 'Cukup' if row.mape < 50 else 'Tidak
+      Layak' %}
+      <tr>
+        <td class="kode">{{ row.kode_saham }}</td>
+        <td>{{ row.nama_saham }}</td>
+        <td class="sektor">{{ row.tanggal_prediksi }}</td>
+        <td
+          class="num"
+          style="color: {{ 'var(--lime)' if row.return_prediksi > 0 else 'var(--coral)' }};"
+        >
+          {{ "%+.2f"|format(row.return_prediksi) }}%
+        </td>
+        <td class="num">{{ "%.2f"|format(row.rmse) }}</td>
+        <td class="num">{{ "%.2f"|format(row.mae) }}</td>
+        <td class="num">{{ "%.2f"|format(row.mape) }}%</td>
+        <td>
+          <span
+            class="weight-jenis {{ 'jenis-benefit' if kategori in ['Sangat Baik', 'Baik'] else 'jenis-cost' }}"
+            >{{ kategori }}</span
+          >
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<footer>SPK PORTOFOLIO SAHAM — UNPAK © 2026</footer>
+
+{% endblock %}

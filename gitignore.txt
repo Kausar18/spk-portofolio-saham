@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+env/
+.vscode/
+.idea/
+*.h5
+*.keras
+*.db

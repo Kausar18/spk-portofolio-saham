@@ -1,0 +1,62 @@
+{% extends "base.html" %} {% block title %}AHP — SPK Portofolio Saham{% endblock
+%} {% block content %}
+
+<div class="eyebrow">MODEL-DRIVEN — AHP</div>
+<h1 class="title">Analytical Hierarchy<br />Process.</h1>
+<p class="subtitle">
+  Matriks perbandingan berpasangan antar kriteria, digunakan untuk menentukan
+  bobot kepentingan masing-masing kriteria sebelum tahap TOPSIS.
+</p>
+
+<div class="section-head">
+  <h2>Matriks Perbandingan Berpasangan</h2>
+  <div class="note">Skala Saaty 1–9</div>
+</div>
+<div class="panel">
+  <table>
+    <thead>
+      <tr>
+        <th>Kriteria</th>
+        {% for k in daftar_kriteria %}
+        <th class="num">{{ k.nama_kriteria }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in matriks_tampil %}
+      <tr>
+        <td>{{ row.nama }}</td>
+        {% for v in row.nilai %}
+        <td class="num">{{ "%.3f"|format(v) }}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="section-head">
+  <h2>Bobot Kriteria</h2>
+  {% if bobot_kriteria %} {% set cr = bobot_kriteria[0].consistency_ratio %}
+  <span class="badge-cr"
+    >CR {{ "%.4f"|format(cr) }} — {{ 'Konsisten' if cr < 0.1 else 'Tidak
+    Konsisten' }}</span
+  >
+  {% endif %}
+</div>
+<div class="weights-grid">
+  {% for k in bobot_kriteria %}
+  <div class="weight-card">
+    <div class="weight-name">{{ k.nama_kriteria }}</div>
+    <span
+      class="weight-jenis {{ 'jenis-benefit' if k.jenis == 'benefit' else 'jenis-cost' }}"
+      >{{ k.jenis }}</span
+    >
+    <div class="weight-val">{{ "%.1f"|format(k.bobot * 100) }}%</div>
+  </div>
+  {% endfor %}
+</div>
+
+<footer>SPK PORTOFOLIO SAHAM — UNPAK © 2026</footer>
+
+{% endblock %}
